@@ -1354,6 +1354,28 @@ header .soft{padding:6px 9px;font-size:11px}
 #tiles.index-grid>.index-tile .index-copy small{font-size:8px!important;line-height:1.25!important}
 #tiles.index-grid>.index-tile .index-arrow{font-size:13px!important;line-height:1!important}
 @media(max-width:360px){#tiles.index-grid{column-gap:6px!important;row-gap:1px!important}#tiles.index-grid>.index-tile{min-height:54px!important;padding:4px 5px!important;gap:5px!important}}
+
+/* جلسة اكتشاف الأهداف */
+.goal-discovery-entry{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin:10px 0 14px;padding:12px;border:1px solid #ead9e7;border-radius:16px;background:linear-gradient(130deg,#fffafd,#f3edf7);box-shadow:0 5px 15px #765b7d0b}
+.goal-discovery-entry-icon{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:13px;background:#eaddec;color:#805b85;font-size:24px}
+.goal-discovery-entry-copy{flex:1;min-width:0}.goal-discovery-entry-copy b,.goal-discovery-entry-copy small{display:block}.goal-discovery-entry-copy b{font-size:12px;color:#674e6d}.goal-discovery-entry-copy small{font-size:10px;color:#9a899b;line-height:1.6;margin-top:3px}
+.goal-discovery-entry button{white-space:nowrap;font-size:10px!important;padding:8px 10px!important}
+.goal-discovery-dialog{text-align:right}
+.goal-discovery-dialog .gd-kicker{font-size:10px;color:#a17b9d;margin-bottom:5px}
+.goal-discovery-dialog h3{font-size:17px;line-height:1.7;margin:0 0 7px;color:#674e6d}
+.goal-discovery-dialog .gd-help{font-size:11px;line-height:1.8;color:#968596;margin:0 0 13px}
+.gd-progress{height:5px;border-radius:10px;background:#f0e6ef;overflow:hidden;margin:9px 0 15px}.gd-progress i{display:block;height:100%;background:linear-gradient(90deg,#c69cbd,#8a5a8c);border-radius:10px}
+.gd-choices{display:grid;gap:7px;margin:12px 0}
+.gd-choice{width:100%;text-align:right;padding:11px 12px!important;border:1px solid #eadde8!important;border-radius:12px!important;background:#fff!important;color:#765a79!important;font-size:12px!important}
+.gd-choice:active,.gd-choice:hover{background:#f8f0f7!important;border-color:#c9a7c4!important}
+.gd-answer{min-height:100px!important;font-size:13px!important;line-height:1.8!important}
+.gd-nav{display:flex;gap:8px;margin-top:14px}.gd-nav button{flex:1}
+.gd-summary{padding:12px;border:1px solid #eadde8;border-radius:13px;background:#fff9fc;margin:10px 0}
+.gd-summary b{display:block;color:#765a79;font-size:11px;margin-bottom:4px}.gd-summary p{margin:0;color:#655568;font-size:11px;line-height:1.8;overflow-wrap:anywhere}
+.gd-result-title{font-size:14px!important;color:#765a79!important;margin:14px 0 7px!important}
+.gd-area-select{margin:8px 0}
+@media(max-width:390px){.goal-discovery-entry{gap:7px;padding:10px}.goal-discovery-entry-icon{width:32px;height:32px}.goal-discovery-entry-copy small{font-size:9px}.goal-discovery-entry button{font-size:9px!important;padding:7px!important}}
+
 </style>
 </head>
 <body>
@@ -1608,7 +1630,8 @@ function draw(k){let c=$('content');c.classList.toggle('budget-view',k==='budget
   db.restFavorites=Array.isArray(db.restFavorites)?db.restFavorites:[];
   c.innerHTML='<p class="sub" style="text-align:center">مساحتك الهادية… افتحيها وقت ما تحتاجي كلمة تطمّن قلبك. مفيش مهام ولا تقييم هنا. 🌷</p><div class="rest-welcome"><span>❀</span><h3>خدي نفسًا… إنتِ في مساحتك</h3><p>اقرئي اللي يريح قلبك، وارجعي له وقت ما تحبي.</p></div>'+restCard('message',currentRestItem('message'),'رسالة اليوم')+restCard('verse',currentRestItem('verse'),'آية تطمّن قلبك')+restCard('dhikr',currentRestItem('dhikr'),'ذكر اليوم')+restCard('heart',currentRestItem('heart'),'كلمة لقلبك')+'<div class="rest-actions"><button class="btn" onclick="anotherRestMessage()">رسالة تانية ✨</button></div><details class="rest-favorites"><summary>♡ رسائلي المحفوظة ('+db.restFavorites.length+')</summary><div class="detailsbody">'+(db.restFavorites.length?db.restFavorites.map(x=>'<div class="rest-fav"><div><b>'+esc(({message:'رسالة تشجيع',verse:'آية قرآنية',dhikr:'ذكر',heart:'كلمة لقلبك'})[x.type]||'رسالة')+'</b><p>'+esc(x.text)+'</p>'+(x.ref?'<small>'+esc(x.ref)+'</small>':'')+'</div><button class="danger" onclick="removeRestFavorite(\''+x.id+'\')">حذف</button></div>').join(''):'<p class="small">لسه مفيش رسائل محفوظة. احفظي أي رسالة تحبي ترجعي لها.</p>')+'</div></details>';
  }
- if(k==='annual'){const areas=db.goals.filter(g=>!g.archived);c.innerHTML=`<p class="sub">رؤيتك وأهدافك وخطواتك في صفحة واحدة.</p><div class="card"><h3>01 · رؤيتي لعام 2027</h3><textarea id="annualText" rows="4" placeholder="كيف أريد أن تكون حياتي بنهاية 2027؟">${esc(db.plans.annual)}</textarea><button class="btn" onclick="db.plans.annual=$('annualText').value;save();toast('تم حفظ الرؤية')">حفظ</button></div>${(()=>{const active=db.goals.filter(g=>!g.archived),progress=active.length?Math.round(active.reduce((sum,g)=>sum+progressGoal(g),0)/active.length):0;return '<div class="card annual-progress-card"><h3>تقدم أهدافك</h3>'+visualRing(progress,'نسبة تحقيق أهدافك السنوية',active.length+' أهداف نشطة')+'</div>'})()}<div class="card"><h3>02 · أهدافي السنوية</h3><p class="small">أضيفي المجالات التي تناسبك، واكتبي أهدافك تحت كل مجال.</p><button class="soft" onclick="addAnnualArea()">＋ إضافة مجال جديد</button>${areas.length?areas.map((g,i)=>`<section class="annual-area"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h4><span class="annual-area-number">${i+1}.</span> ${esc(g.name)}</h4><button class="danger" style="padding:3px 8px;min-width:28px" onclick="deleteAnnualArea('${g.id}')" aria-label="حذف المجال" title="حذف المجال">×</button></div>${g.subs.length?`<ol class="annual-objectives">${g.subs.map((x,j)=>`<li><span>${esc(x.name)}</span><span class="annual-actions"><button class="soft" onclick="annualEditObjective('${g.id}','${x.id}')">تعديل</button><button class="soft" onclick="annualDeleteObjective('${g.id}','${x.id}')">حذف</button></span></li>`).join('')}</ol>`:'<p class="small">لم تُضاف أهداف لهذا المجال بعد.</p>'}<button class="soft" onclick="annualAddObjective('${g.id}')">+ إضافة هدف</button></section>`).join(''):'<p class="small">لم تضيفي أي مجالات بعد. اضغطي «إضافة مجال جديد» للبدء.</p>'}</div><div class="card"><h3>03 · خطة تحقيق الأهداف</h3>${renderPlanItems('annual','2027')}</div>`}
+ if(k==='annual'){const areas=db.goals.filter(g=>!g.archived);c.innerHTML=`<p class="sub">رؤيتك وأهدافك وخطواتك في صفحة واحدة.</p>
+<div class="goal-discovery-entry"><div class="goal-discovery-entry-icon">✧</div><div class="goal-discovery-entry-copy"><b>اكتشفي أهدافك</b><small>مش عارفة تبدأي منين؟ خلينا نكتشف مع بعض إيه اللي يهمك وإيه اللي نفسك تحققيه.</small></div><button class="btn" onclick="startGoalDiscovery()">ابدئي الرحلة ←</button></div><div class="card"><h3>01 · رؤيتي لعام 2027</h3><textarea id="annualText" rows="4" placeholder="كيف أريد أن تكون حياتي بنهاية 2027؟">${esc(db.plans.annual)}</textarea><button class="btn" onclick="db.plans.annual=$('annualText').value;save();toast('تم حفظ الرؤية')">حفظ</button></div>${(()=>{const active=db.goals.filter(g=>!g.archived),progress=active.length?Math.round(active.reduce((sum,g)=>sum+progressGoal(g),0)/active.length):0;return '<div class="card annual-progress-card"><h3>تقدم أهدافك</h3>'+visualRing(progress,'نسبة تحقيق أهدافك السنوية',active.length+' أهداف نشطة')+'</div>'})()}<div class="card"><h3>02 · أهدافي السنوية</h3><p class="small">أضيفي المجالات التي تناسبك، واكتبي أهدافك تحت كل مجال.</p><button class="soft" onclick="addAnnualArea()">＋ إضافة مجال جديد</button>${areas.length?areas.map((g,i)=>`<section class="annual-area"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h4><span class="annual-area-number">${i+1}.</span> ${esc(g.name)}</h4><button class="danger" style="padding:3px 8px;min-width:28px" onclick="deleteAnnualArea('${g.id}')" aria-label="حذف المجال" title="حذف المجال">×</button></div>${g.subs.length?`<ol class="annual-objectives">${g.subs.map((x,j)=>`<li><span>${esc(x.name)}</span><span class="annual-actions"><button class="soft" onclick="annualEditObjective('${g.id}','${x.id}')">تعديل</button><button class="soft" onclick="annualDeleteObjective('${g.id}','${x.id}')">حذف</button></span></li>`).join('')}</ol>`:'<p class="small">لم تُضاف أهداف لهذا المجال بعد.</p>'}<button class="soft" onclick="annualAddObjective('${g.id}')">+ إضافة هدف</button></section>`).join(''):'<p class="small">لم تضيفي أي مجالات بعد. اضغطي «إضافة مجال جديد» للبدء.</p>'}</div><div class="card"><h3>03 · خطة تحقيق الأهداف</h3>${renderPlanItems('annual','2027')}</div>`}
  if(k==='monthly'){let period=db.habitMonth||localMonth();db.monthlyGoals=db.monthlyGoals||{};let goals=(db.monthlyGoals[period]||[]).filter(g=>!g.archived);let [y,m]=period.split('-').map(Number),days=new Date(y,m,0).getDate();c.innerHTML=`<div class="card"><h3>أهداف الشهر</h3><div class="row"><input id="monthlyPeriod" type="month" value="${period}" onchange="changeMonthlyPeriod(this.value)"></div><div class="row"><input id="monthlyGoalName" placeholder="اكتبي هدف الشهر"><button class="btn" onclick="addMonthlyGoal()">إضافة هدف</button></div>${goals.length?goals.map((g,i)=>`<div class="item"><input type="checkbox" ${g.done?'checked':''} onchange="toggleMonthlyGoal(${i},this.checked)"><label class="${g.done?'done':''}">${esc(g.name)}</label><button class="soft" onclick="editMonthlyGoal(${i})">تعديل</button><button class="danger" onclick="deleteMonthlyGoal(${i})">حذف</button></div>`).join(''):'<p class="small">لم تضيفي أهدافًا لهذا الشهر بعد.</p>'}</div><div class="card"><h3>متتبع عادات الشهر</h3><div class="page-friend-note"><span>♡</span><p><strong>رسالة صغيرة ليكي</strong><br>مش لازم كل يوم يكون كامل، ومش كل عادة هتكون سهلة من أول مرة. 🌷<br>هنا بنسجل محاولاتنا الصغيرة، ونشوف إيه اللي قدرنا نستمر عليه وإيه اللي محتاج نراجعه.<br>لو فاتك يوم، عادي… كمّلي من غير لوم. المهم ترجعي لنفسك كل مرة. ❤️<br><small>العادات هنا هي الحاجات اللي حابة تكرريها باستمرار، ومتابعتها بتظهر كمان في روتينك اليومي.</small></p></div><p class="small">راجعي العادات مع بداية كل شهر. إيقاف عادة أو تغيير اسمها لا يمس سجلات الشهور السابقة.</p><button class="soft" onclick="startNewHabitMonth()">بدء الشهر التالي ومراجعة العادات</button><div class="habit-settings-row"><details class="habit-settings streak-settings"><summary>استمرارية العادة</summary><div class="streak-grid">${db.habits.filter(h=>habitActiveInMonth(h,period)).map(h=>{let x=habitStreakStats(h),p=x.best?Math.round(x.current/x.best*100):0;return `<div class="streak-card"><div class="streak-card-head"><strong>${esc(habitNameForMonth(h,period))}</strong><span>🔥</span></div><div class="streak-card-body"><div class="streak-ring" style="--p:${p}"><b>${x.current}</b><small>يوم</small></div><div class="streak-record"><span>السلسلة الحالية</span><strong>${x.current} يوم</strong><span>أفضل سلسلة</span><strong>${x.best} يوم</strong></div></div><div class="streak-track"><i style="width:${p}%"></i></div></div>`}).join("")||`<p class="small">أضيفي عادة لبدء المتابعة.</p>`}</div></details><details class="habit-settings"><summary>إدارة العادات</summary><div class="small">اختاري العادات التي ستستمر في متتبع هذا الشهر. يمكنك إيقاف عادة دون حذف سجلها السابق:</div>${db.habits.filter(h=>!h.legacyTaskRecord).map(h=>({h,i:db.habits.indexOf(h)})).map(({h,i})=>`<div class="item habit-manage-item"><label><input type="checkbox" ${habitActiveInMonth(h,period)?"checked":""} onchange="setHabitTracking(${i},this.checked)"> ${esc(habitNameForMonth(h,period))}</label><button class="danger habit-delete-btn" onclick="deleteHabit(${i})" aria-label="إيقاف العادة من هذا الشهر">×</button></div>`).join("")}<button class="soft habit-add-trigger" onclick="addHabit()">＋ إضافة عادة جديدة</button></details><div class="tablewrap habit-tracker-wrap"><table class="habit-tracker-table"><tr><th>العادة</th>${Array.from({length:days},(_,d)=>{const date=new Date(y,m-1,d+1);return `<th><b>${d+1}</b><small>${['ح','ن','ث','ر','خ','ج','س'][date.getDay()]}</small></th>`}).join('')}</tr>${db.habits.filter(h=>habitActiveInMonth(h,period)).map((h)=>({h,i:db.habits.indexOf(h)})).map(({h,i})=>`<tr><td>${esc(habitNameForMonth(h,period))}</td>${Array.from({length:days},(_,d)=>{let v=h.entries?.[period]?.[d+1]||'';return `<td><button class="soft" style="padding:3px 5px" onclick="cycleHabit(${i},${d+1})">${v==='تمت'?'✓':v==='لم تتم'?'×':v==='تخطي'?'–':'·'}</button></td>`}).join('')}</tr>`).join('')}</table></div><div class="small">✓ تمت · × لم تتم · – تخطي · · غير مسجل</div><button class="soft" onclick="saveHabitMonth()">حفظ تقييم الشهر</button></div>`}
  if(k==='weekly'){
  const start=db.weekStart||getSaturdayStart(localISO()),days=Array.from({length:7},(_,i)=>{let d=new Date(start+'T12:00:00');d.setDate(d.getDate()+i);return localISO(d)}),goals=db.weeklyGoals.filter(g=>g.weekStart===start);
@@ -1685,6 +1708,93 @@ function draw(k){let c=$('content');c.classList.toggle('budget-view',k==='budget
   if(oldIntro)oldIntro.remove();
   c.insertAdjacentHTML('afterbegin','<div class="page-friend-note"><span>♡</span><p>'+friendNotes[k]+'</p></div>');
  }
+}
+
+
+const goalDiscoveryQuestionSet = [
+ {key:"area",title:"لو بصيتي لحياتك الحالية، إيه أكتر جانب نفسك تهتمي بيه أو تطوريه؟",help:"اختاري الأقرب لقلبك دلوقتي. وممكن تكوني مش محددة، وده عادي.",choices:[["career","شغلي ومستقبلي المهني"],["health","صحتي واهتمامي بنفسي"],["faith","علاقتي بربنا والجانب الديني"],["money","وضعي المادي والاستقلال"],["family","بيتي وأسرتي وعلاقاتي"],["learning","تعلمي وتطوير نفسي"],["balance","راحتي وتوازني في الحياة"],["unsure","مش عارفة.. محتاجة أكتشف نفسي أكتر"]]},
+ {key:"feeling",title:"إيه أكتر إحساس مسيطر عليكي تجاه حياتك دلوقتي؟",help:"مش بنحكم على إحساسك؛ بنحاول نفهمه سوا.",choices:[["pressure","حاسّة إن المسؤوليات واخدة كل وقتي"],["stuck","حاسّة إني واقفة مكاني ومش بتقدم"],["lost","مش عارفة أنا عايزة إيه"],["tired","محتاجة أرجع أهتم بنفسي"],["hope","عندي حاجات كتير نفسي أعملها ومش عارفة أبدأ منين"]],onlyIfUnsure:true},
+ {key:"reason",title:"إيه اللي خلاكي تختاري الجانب ده؟",help:"احكيلي براحتك.. موقف، إحساس، أو حاجة بقالها فترة في بالك.",placeholder:"لأنني حاسة إن..."},
+ {key:"future",title:"لو الجانب ده اتحسن، تحبي حياتك تكون عاملة إزاي؟",help:"تخيلي النتيجة اللي تتمني توصليلها، حتى لو لسه مش عارفة تفاصيل الطريق.",placeholder:"نفسي أوصل إلى..."},
+ {key:"obstacle",title:"إيه اللي ممكن يصعّب عليكي البداية؟",help:"معرفة العوائق بتساعدنا نختار خطوة واقعية ورحيمة بظروفك.",placeholder:"أكتر حاجة ممكن تعطلني هي..."},
+ {key:"firstStep",title:"إيه أصغر خطوة ممكن تعمليها كبداية؟",help:"مش مطلوب خطة كبيرة.. خطوة بسيطة تقدري تتخيلي نفسك بتعمليها.",placeholder:"ممكن أبدأ بـ..."}
+];
+function goalDiscoverySteps(draft){
+ const a=draft.answers||{};
+ return goalDiscoveryQuestionSet.filter(q=>!q.onlyIfUnsure||a.area==="unsure");
+}
+function startGoalDiscovery(){
+ let draft=db.goalDiscoveryDraft;
+ if(draft&&draft.answers&&Object.keys(draft.answers).length&&draft.step<goalDiscoverySteps(draft).length&&!draft.completed){
+  if(!confirm("عندك جلسة اكتشاف غير مكتملة. تحبي تكمّلي من مكان ما وقفتي؟ اختاري «إلغاء» لو حابة تبدئي جلسة جديدة.")){
+   draft={step:0,answers:{},completed:false};db.goalDiscoveryDraft=draft;save();
+  }
+ }else{draft={step:0,answers:{},completed:false};db.goalDiscoveryDraft=draft;save()}
+ renderGoalDiscovery();
+}
+function renderGoalDiscovery(){
+ const d=db.goalDiscoveryDraft||{step:0,answers:{},completed:false},steps=goalDiscoverySteps(d),root=$("modalRoot");
+ if(d.completed){renderGoalDiscoveryResult();return}
+ const index=Math.max(0,Math.min(Number(d.step)||0,steps.length-1)),q=steps[index],progress=Math.round((index/steps.length)*100);
+ let body="";
+ if(q.choices){
+  body='<div class="gd-choices">'+q.choices.map(v=>'<button class="gd-choice" onclick="answerGoalDiscovery(\''+q.key+'\',\''+v[0]+'\')">'+esc(v[1])+'</button>').join("")+'</div>';
+ }else{
+  body='<textarea id="gdAnswer" class="gd-answer" maxlength="700" placeholder="'+esc(q.placeholder||"اكتبي اللي في بالك...")+'">'+esc(d.answers[q.key]||"")+'</textarea><div class="gd-nav"><button class="btn" onclick="submitGoalDiscoveryAnswer(\''+q.key+'\')">'+(index===steps.length-1?"عرض ملخصي":"نكمل")+' ←</button></div>';
+ }
+ root.innerHTML='<div class="modal" onclick="if(event.target===this)closeGoalDiscovery()"><div class="dialog goal-discovery-dialog"><div class="gd-kicker">رحلتك لاكتشاف أهدافك · '+(index+1)+' من '+steps.length+'</div><div class="gd-progress"><i style="width:'+progress+'%"></i></div><h3>'+esc(q.title)+'</h3><p class="gd-help">'+esc(q.help||"")+'</p>'+body+'<div class="gd-nav">'+(index>0?'<button class="soft" onclick="previousGoalDiscovery()">رجوع</button>':'<button class="soft" onclick="closeGoalDiscovery()">إغلاق والاحتفاظ بإجاباتي</button>')+(q.choices?'<button class="soft" onclick="skipGoalDiscoveryQuestion(\''+q.key+'\')">مش متأكدة</button>':'')+'</div><p class="small" style="text-align:center;margin-top:12px">خدي وقتك.. مفيش إجابة صح أو غلط. ❤️</p></div></div>';
+}
+function answerGoalDiscovery(key,value){
+ const d=db.goalDiscoveryDraft||{step:0,answers:{}};d.answers=d.answers||{};d.answers[key]=value;
+ const steps=goalDiscoverySteps(d);d.step=(Number(d.step)||0)+1;
+ if(d.step>=steps.length)d.completed=true;
+ db.goalDiscoveryDraft=d;save();renderGoalDiscovery();
+}
+function submitGoalDiscoveryAnswer(key){
+ const value=($("gdAnswer")?.value||"").trim();
+ if(!value){toast("اكتبي اللي حابة تقوليه، أو خدي وقتك وفكري شوية.");return}
+ answerGoalDiscovery(key,value);
+}
+function skipGoalDiscoveryQuestion(key){
+ const d=db.goalDiscoveryDraft||{step:0,answers:{}};d.answers=d.answers||{};d.answers[key]="";d.step=(Number(d.step)||0)+1;
+ if(d.step>=goalDiscoverySteps(d).length)d.completed=true;
+ db.goalDiscoveryDraft=d;save();renderGoalDiscovery();
+}
+function previousGoalDiscovery(){
+ const d=db.goalDiscoveryDraft;if(!d)return;d.step=Math.max(0,(Number(d.step)||0)-1);d.completed=false;save();renderGoalDiscovery();
+}
+function closeGoalDiscovery(){const root=$("modalRoot");if(root)root.innerHTML="";save()}
+function goalDiscoveryAreaName(key){
+ return ({career:"المجال المهني",health:"الصحة",faith:"الحياة الدينية",money:"الاستقرار المالي",family:"البيت والأسرة",learning:"التطوير الشخصي",balance:"التطوير الشخصي"})[key]||"";
+}
+function renderGoalDiscoveryResult(){
+ const d=db.goalDiscoveryDraft||{answers:{}},a=d.answers||{},steps=goalDiscoverySteps(d);
+ const selected=goalDiscoveryAreaName(a.area),goal=(a.future||a.reason||"").trim();
+ const opts=db.goals.filter(g=>!g.archived).map(g=>'<option value="'+esc(g.id)+'" '+(g.name===selected?"selected":"")+'>'+esc(g.name)+'</option>').join("");
+ const result='<div class="gd-summary"><b>الجانب اللي يهمك</b><p>'+esc((goalDiscoveryQuestionSet[0].choices.find(x=>x[0]===a.area)||[])[1]||"لسه بتكتشفي الجانب الأقرب ليكي")+'</p></div>'+
+ (a.reason?'<div class="gd-summary"><b>ليه ده مهم ليكي</b><p>'+esc(a.reason)+'</p></div>':'')+
+ (a.future?'<div class="gd-summary"><b>النتيجة اللي نفسك توصليلها</b><p>'+esc(a.future)+'</p></div>':'')+
+ (a.obstacle?'<div class="gd-summary"><b>التحدي اللي ممكن يقابلك</b><p>'+esc(a.obstacle)+'</p></div>':'')+
+ (a.firstStep?'<div class="gd-summary"><b>أول خطوة صغيرة</b><p>'+esc(a.firstStep)+'</p></div>':'');
+ $("modalRoot").innerHTML='<div class="modal" onclick="if(event.target===this)closeGoalDiscovery()"><div class="dialog goal-discovery-dialog"><div class="gd-kicker">وصلنا لنقطة نقدر نبدأ منها ✨</div><h3>دي ملامح أهدافك من إجاباتك</h3><p class="gd-help">راجعي اللي كتبتيه، وعدّلي اختياراتك في أي وقت. دي أفكارك إنتِ، مش تقييم ليكي.</p>'+result+'<h4 class="gd-result-title">تحبي تضيفي هدفك لأي مجال في الخطة السنوية؟</h4><select id="gdArea" class="gd-area-select">'+opts+'<option value="new">إضافة مجال جديد...</option></select><div class="gd-nav"><button class="soft" onclick="editGoalDiscoveryAnswers()">مراجعة إجاباتي</button><button class="btn" onclick="addGoalDiscoveryToAnnual()">إضافة للخطة السنوية</button></div><button class="soft" style="width:100%;margin-top:8px" onclick="closeGoalDiscovery()">أحتفظ بالملخص وأرجع لاحقًا</button></div></div>';
+}
+function editGoalDiscoveryAnswers(){const d=db.goalDiscoveryDraft;if(!d)return;d.step=0;d.completed=false;save();renderGoalDiscovery()}
+function addGoalDiscoveryToAnnual(){
+ const d=db.goalDiscoveryDraft||{},a=d.answers||{},goal=(a.future||a.reason||"").trim();
+ if(!goal){toast("لسه محتاجين نحدد النتيجة اللي نفسك توصليلها.");return}
+ let id=$("gdArea")?.value||"",g=db.goals.find(x=>x.id===id);
+ if(id==="new"||!g){
+  const suggested=goalDiscoveryAreaName(a.area)||"هدف جديد";
+  const name=prompt("اكتبي اسم المجال الجديد",suggested);
+  if(!name||!name.trim())return;
+  const clean=name.trim();g=db.goals.find(x=>!x.archived&&String(x.name||"").trim().toLowerCase()===clean.toLowerCase());
+  if(!g){g={id:uid(),name:clean,subs:[],archived:false,color:"#c99eb6"};db.goals.push(g)}
+ }
+ g.subs=Array.isArray(g.subs)?g.subs:[];
+ if(g.subs.some(x=>String(x.name||"").trim().toLowerCase()===goal.toLowerCase())){toast("الهدف موجود بالفعل في هذا المجال.");return}
+ g.subs.push({id:uid(),name:goal,milestones:[],tasks:[],discovery:{reason:a.reason||"",obstacle:a.obstacle||"",firstStep:a.firstStep||"",createdAt:new Date().toISOString()}});
+ db.goalDiscoveryDraft.completed=true;db.goalDiscoveryDraft.addedGoalId=g.subs[g.subs.length-1].id;
+ save();$("modalRoot").innerHTML="";draw("annual");toast("اتضاف الهدف لخطة أهدافك السنوية ❤️");
 }
 
 function planChoices(selected=''){return db.planItems.filter(p=>p.status!=='archived').map(p=>`<option value="${p.id}" ${p.id===selected?'selected':''}>${esc(planTypeName(p.type))} ${esc(p.period)} · ${esc(p.title)}</option>`).join('')}
