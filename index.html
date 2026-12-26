@@ -1399,7 +1399,7 @@ header .soft{padding:6px 9px;font-size:11px}
 <section id="settings" class="hidden"><header><button class="soft" onclick="show('index')">الفهرس</button><h2>الإعدادات</h2><span></span></header><div class="page">
  <div class="card"><h3>بيانات الجورنال</h3><p class="sub">مساحتي · مساحة خاصة للتخطيط والإنجاز والامتنان</p><p class="small">التطبيق الرسمي وتحديثاته تديرها صاحبة التطبيق فقط. يمكنكِ تعديل بياناتك الشخصية، بينما لا يملك المستخدمون صلاحية تغيير تصميم التطبيق أو وظائفه.</p><button class="soft" onclick="show('backup')">النسخ والاستعادة</button></div>
  <div class="card"><h3>الحساب</h3><p class="small">بياناتك محفوظة في حسابك ويمكنكِ فتحها من جهاز آخر بتسجيل الدخول بنفس الحساب.</p><button class="soft" onclick="signOutUser()">تسجيل الخروج</button></div>
- <div class="card"><h3>حالة البيانات</h3><p class="small">الحفظ تلقائي على هذا الجهاز والمتصفح، ويعمل دون إنترنت بعد أول فتح كامل.</p><p class="small">ميزة مسح البيانات متوقفة مؤقتًا لحماية بيانات حسابك.</p></div>
+ <div class="card"><h3>حالة البيانات</h3><p class="small">الحفظ تلقائي على هذا الجهاز والمتصفح، ويعمل دون إنترنت بعد أول فتح كامل.</p><p class="small">يمكنكِ بدء استخدام التطبيق من جديد بمسح بيانات حسابك الحالي فقط.</p><button class="soft" onclick="resetApp()">مسح كل بياناتي والبدء من جديد</button></div>
  </div></section>
 </main>
 <nav id="bnav" class="hidden" aria-label="التنقل الرئيسي"><button data-n="home" onclick="show('index')"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10"/></svg>الرئيسية</button><button data-n="more" onclick="show('settings')"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>المزيد</button></nav>
@@ -1869,7 +1869,25 @@ function validateBackupData(x){
  return true;
 }
 function restore(e){const f=e.target.files?.[0];if(!f)return;if(f.size>20*1024*1024){toast('حجم ملف النسخة أكبر من المسموح');e.target.value='';return}if(!confirm('استعادة النسخة ستستبدل بيانات الحساب المفتوح حاليًا بالكامل، بما فيها البيانات المحفوظة على الإنترنت. لن تؤثر على حسابات المستخدمين الآخرين. هل تريدين المتابعة؟')){e.target.value='';return}const reader=new FileReader();reader.onload=()=>{const previous=db;try{const x=JSON.parse(reader.result);validateBackupData(x);db=x;migrate();toast('تمت استعادة النسخة بنجاح');show('index')}catch(error){db=previous;try{save()}catch{}toast('تعذر استعادة الملف: النسخة غير صالحة أو تالفة')}finally{e.target.value=''}};reader.onerror=()=>{toast('تعذر قراءة ملف النسخة');e.target.value=''};reader.readAsText(f)}
-function resetApp(){toast('ميزة مسح البيانات متوقفة مؤقتًا لحماية بيانات حسابك.');}
+async function resetApp(){
+ if(!authUser||!cloudReady){toast('سجّلي الدخول أولًا قبل مسح البيانات.');return}
+ if(!confirm('سيتم حذف جميع بيانات حسابك الحالي نهائيًا: الأهداف والخطط والمهام والعادات والروتين والميزانية والكورسات والقرآن والملاحظات وسجلات الإنجاز. لن يتم حذف حساب الدخول، ولن تتأثر حسابات المستخدمين الآخرين. لا يمكن التراجع عن هذه الخطوة. هل تريدين المتابعة؟'))return;
+ const previous=db;
+ try{
+  clearTimeout(cloudSaveTimer);
+  db=blank();
+  localStorage.setItem(KEY,JSON.stringify(db));
+  const {error}=await supabaseClient.from('user_data').upsert({user_id:authUser.id,data:db,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  if(error)throw error;
+  show('index');
+  toast('بدأنا من جديد؛ بيانات حسابك أصبحت فارغة.');
+ }catch(error){
+  db=previous;
+  localStorage.setItem(KEY,JSON.stringify(previous));
+  toast('لم يتم مسح البيانات؛ تعذّر حفظ التغيير على الحساب.');
+  console.error('Account reset failed:',error);
+ }
+}
 window.showIndexFromCover=function(){try{show('index')}catch(error){console.error('Cover navigation failed:',error);document.querySelectorAll('main>section').forEach(section=>section.classList.add('hidden'));const home=document.getElementById('index');if(home)home.classList.remove('hidden');const nav=document.getElementById('bnav');if(nav)nav.classList.remove('hidden');try{drawTiles()}catch(renderError){console.error('Home render failed:',renderError)}}};
 document.getElementById('startJourneyBtn')?.addEventListener('click',window.showIndexFromCover);
 drawTiles();
