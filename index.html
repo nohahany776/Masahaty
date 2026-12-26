@@ -1756,7 +1756,7 @@ function submitGoalDiscoveryAnswer(key){
  answerGoalDiscovery(key,value);
 }
 function skipGoalDiscoveryQuestion(key){
- const d=db.goalDiscoveryDraft||{step:0,answers:{}};d.answers=d.answers||{};d.answers[key]="";d.step=(Number(d.step)||0)+1;
+ const d=db.goalDiscoveryDraft||{step:0,answers:{}};d.answers=d.answers||{};d.answers[key]=key==="area"?"unsure":"";d.step=(Number(d.step)||0)+1;
  if(d.step>=goalDiscoverySteps(d).length)d.completed=true;
  db.goalDiscoveryDraft=d;save();renderGoalDiscovery();
 }
