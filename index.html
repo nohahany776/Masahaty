@@ -1590,7 +1590,7 @@ function decorate(k){const c=$('content');
 }
 function show(id){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');db.last=id;save();window.scrollTo(0,0);$('bnav').classList.toggle('hidden',id==='cover');const nm={index:'home',view:'home',settings:'more',backup:'more'}[id];document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.n===nm));if(id==='index')drawTiles();if(id==='backup')updateBackupStatus();/* reports page removed */}
 function openIndex(){show('index')}
-function openPage(k){current=k;$('viewTitle').textContent=pages.find(p=>p[0]===k)[1];draw(k);show('view')}
+function openPage(k){if(k==='weekly'){db.weekStart=getSaturdayStart(localISO());save()}current=k;$('viewTitle').textContent=pages.find(p=>p[0]===k)[1];draw(k);show('view')}
 function prevPage(){let i=pages.findIndex(p=>p[0]===current);if(i>0)openPage(pages[i-1][0])}
 function nextPage(){let i=pages.findIndex(p=>p[0]===current);if(i<pages.length-1)openPage(pages[i+1][0])}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
