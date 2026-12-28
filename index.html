@@ -1376,6 +1376,9 @@ header .soft{padding:6px 9px;font-size:11px}
 .gd-area-select{margin:8px 0}
 @media(max-width:390px){.goal-discovery-entry{gap:7px;padding:10px}.goal-discovery-entry-icon{width:32px;height:32px}.goal-discovery-entry-copy small{font-size:9px}.goal-discovery-entry button{font-size:9px!important;padding:7px!important}}
 
+
+/* Goal discovery conversation */
+.gd-chat-intro{background:#fbf5fa;border:1px solid #f0e2ed;border-radius:14px;padding:12px;margin:12px 0}.gd-chat-intro p{margin:5px 0 0;color:var(--muted);font-size:.9em}.gd-chat-history{display:flex;flex-direction:column;gap:8px;margin:12px 0}.gd-chat-row{display:flex}.gd-chat-row.user{justify-content:flex-end}.gd-chat-bubble{max-width:92%;padding:11px 13px;border-radius:14px;background:#f5edf4;line-height:1.7;white-space:pre-wrap}.gd-chat-row.user .gd-chat-bubble{background:#eeeaf8}.gd-chat-bubble small{display:block;margin-top:7px;color:var(--muted);font-size:.88em}
 </style>
 </head>
 <body>
@@ -1712,79 +1715,93 @@ function draw(k){let c=$('content');c.classList.toggle('budget-view',k==='budget
 
 
 const goalDiscoveryQuestionSet = [
- {key:"area",title:"لو بصيتي لحياتك الحالية، إيه أكتر جانب نفسك تهتمي بيه أو تطوريه؟",help:"اختاري الأقرب لقلبك دلوقتي. وممكن تكوني مش محددة، وده عادي.",choices:[["career","شغلي ومستقبلي المهني"],["health","صحتي واهتمامي بنفسي"],["faith","علاقتي بربنا والجانب الديني"],["money","وضعي المادي والاستقلال"],["family","بيتي وأسرتي وعلاقاتي"],["learning","تعلمي وتطوير نفسي"],["balance","راحتي وتوازني في الحياة"],["unsure","مش عارفة.. محتاجة أكتشف نفسي أكتر"]]},
- {key:"feeling",title:"إيه أكتر إحساس مسيطر عليكي تجاه حياتك دلوقتي؟",help:"مش بنحكم على إحساسك؛ بنحاول نفهمه سوا.",choices:[["pressure","حاسّة إن المسؤوليات واخدة كل وقتي"],["stuck","حاسّة إني واقفة مكاني ومش بتقدم"],["lost","مش عارفة أنا عايزة إيه"],["tired","محتاجة أرجع أهتم بنفسي"],["hope","عندي حاجات كتير نفسي أعملها ومش عارفة أبدأ منين"]],onlyIfUnsure:true},
- {key:"reason",title:"إيه اللي خلاكي تختاري الجانب ده؟",help:"احكيلي براحتك.. موقف، إحساس، أو حاجة بقالها فترة في بالك.",placeholder:"لأنني حاسة إن..."},
- {key:"future",title:"لو الجانب ده اتحسن، تحبي حياتك تكون عاملة إزاي؟",help:"تخيلي النتيجة اللي تتمني توصليلها، حتى لو لسه مش عارفة تفاصيل الطريق.",placeholder:"نفسي أوصل إلى..."},
- {key:"obstacle",title:"إيه اللي ممكن يصعّب عليكي البداية؟",help:"معرفة العوائق بتساعدنا نختار خطوة واقعية ورحيمة بظروفك.",placeholder:"أكتر حاجة ممكن تعطلني هي..."},
- {key:"firstStep",title:"إيه أصغر خطوة ممكن تعمليها كبداية؟",help:"مش مطلوب خطة كبيرة.. خطوة بسيطة تقدري تتخيلي نفسك بتعمليها.",placeholder:"ممكن أبدأ بـ..."}
+ {key:"lifeNow",title:"خلينا نبدأ من حياتك دلوقتي… احكيلي يومك وحياتك عاملين إزاي في الفترة دي؟",help:"اعتبريها قعدة هادية بينا. احكي بالقدر اللي يريحك، ومش مطلوب إجابة مرتبة أو مثالية.",placeholder:"الفترة دي حياتي…"},
+ {key:"feeling",title:"وأنتِ وسط كل ده، إيه أكتر حاجة شاغلة بالك أو إحساس بيتكرر معاكي؟",help:"عايزة أفهم إيه اللي ورا كلامك، مش أستعجل وأقولك تعملي إيه.",placeholder:"أكتر حاجة شاغلة بالي…"},
+ {key:"need",title:"لو بصينا للاحتياج اللي ورا الإحساس ده، إيه اللي حاسة إنك محتاجاه ومش واخدة منه كفايتك؟",help:"ممكن يكون وقت لنفسك، أمان، إنجاز، استقلال، راحة، تعلّم، أو حاجة تانية خالص.",placeholder:"يمكن أنا محتاجة…"},
+ {key:"vision",title:"تخيلي إننا قابلنا بعض بعد سنة، وإنتِ راضية عن التغيير اللي حصل… إيه اللي بقى مختلف في حياتك؟",help:"مش بنرسم صورة مثالية؛ بندوّر على تغيير يفرق معاكي فعلًا.",placeholder:"نفسي بعد سنة أكون…"},
+ {key:"meaning",title:"وليه التغيير ده مهم ليكي إنتِ؟",help:"إيه اللي هيضيفه لحياتك أو هيخليكي تحسي بإيه؟",placeholder:"ده مهم بالنسبالي لأن…"},
+ {key:"barrier",title:"إيه أكتر حاجة ممكن تقف في طريق التغيير ده حاليًا؟",help:"خلينا نشوف ظروفك زي ما هي، من غير لوم أو افتراض إن المشكلة فيكي.",placeholder:"اللي ممكن يصعّب الموضوع…"},
+ {key:"support",title:"إيه اللي ممكن يساعدك؟ أو إيه اللي محتاجة تخففيه من على نفسك عشان تدي الموضوع مساحة؟",help:"ممكن نفكر في دعم، وقت، ترتيب، أو حتى تقليل توقعات.",placeholder:"ممكن يساعدني…"},
+ {key:"firstStep",title:"بعد كلامنا، إيه خطوة صغيرة وواقعية تحبي تجربيها الأول؟",help:"اختاري حاجة تقدري تعمليها في ظروفك الحالية، حتى لو بسيطة جدًا.",placeholder:"أول خطوة ممكن أجربها…"}
 ];
-function goalDiscoverySteps(draft){
- const a=draft.answers||{};
- return goalDiscoveryQuestionSet.filter(q=>!q.onlyIfUnsure||a.area==="unsure");
-}
+function goalDiscoverySteps(draft){return goalDiscoveryQuestionSet}
 function startGoalDiscovery(){
- let draft=db.goalDiscoveryDraft;
- if(draft&&draft.answers&&Object.keys(draft.answers).length&&draft.step<goalDiscoverySteps(draft).length&&!draft.completed){
-  if(!confirm("عندك جلسة اكتشاف غير مكتملة. تحبي تكمّلي من مكان ما وقفتي؟ اختاري «إلغاء» لو حابة تبدئي جلسة جديدة.")){
-   draft={step:0,answers:{},completed:false};db.goalDiscoveryDraft=draft;save();
+ let d=db.goalDiscoveryDraft;
+ if(d&&d.answers&&Object.keys(d.answers).length&&!d.completed){
+  if(!confirm("عندك جلسة سابقة. تحبي تكمّليها؟ اختاري «إلغاء» لو حابة تبدئي جلسة جديدة.")){
+   d={step:0,answers:{},history:[],completed:false};db.goalDiscoveryDraft=d;save();
   }
- }else{draft={step:0,answers:{},completed:false};db.goalDiscoveryDraft=draft;save()}
+ }else{d={step:0,answers:{},history:[],completed:false};db.goalDiscoveryDraft=d;save()}
  renderGoalDiscovery();
 }
+function goalDiscoveryCoachReply(key,value){
+ const v=String(value||"").trim(),low=v.toLowerCase();
+ if(/مش عارف|مش عارفة|مش محدد|مش قادرة أحدد|مش فاهمة/.test(low)||v.length<12)
+  return "وده عادي جدًا. مش مطلوب منك تكوني عارفة الإجابة من البداية. خلينا نقرب منها واحدة واحدة، وممكن تحكيلي مثال من يومك يساعدنا نفهم أكتر. ❤️";
+ if(key==="lifeNow")return "شكرًا إنك شاركتيني الصورة دي. خلينا نبص للموضوع من جواكي شوية، بعيدًا عن شكل الحياة من برّه. 🌷";
+ if(key==="feeling")return "واضح إن الإحساس ده واخد مساحة من تفكيرك. مش هفترض سببه؛ عايزة أفهم الاحتياج اللي ممكن يكون وراه.";
+ if(key==="need")return "دي نقطة مهمة. خلينا نتخيل شكل الحياة اللي تحسي فيها إن الاحتياج ده واخد حقه.";
+ if(key==="vision")return "الصورة دي بتساعدنا نفهم الاتجاه اللي يهمك. خلينا نعرف ليه التغيير ده له معنى عندك.";
+ if(key==="meaning")return "لما نفهم السبب، بنقدر نفرّق بين هدف نختاره عشان نفسنا وهدف حاسين إن المفروض نعمله.";
+ if(key==="barrier")return "مهم إننا ناخد العائق بجدية بدل ما نحط خطة تتجاهل ظروفك. نفكر كمان في اللي ممكن يسهّل الطريق.";
+ if(key==="support")return "حلو، كده بدأنا نشوف الطريق بشكل أهدى وأقرب لواقعك. فاضل نختار بداية صغيرة.";
+ return "شكرًا على صراحتك. هنراجع كلامك سوا، ومش هنحوّله لهدف إلا لو حسيتي إنه فعلًا بيمثلك. ❤️";
+}
 function renderGoalDiscovery(){
- const d=db.goalDiscoveryDraft||{step:0,answers:{},completed:false},steps=goalDiscoverySteps(d),root=$("modalRoot");
+ const d=db.goalDiscoveryDraft||{step:0,answers:{},history:[],completed:false},steps=goalDiscoverySteps(d),root=$("modalRoot");
  if(d.completed){renderGoalDiscoveryResult();return}
- const index=Math.max(0,Math.min(Number(d.step)||0,steps.length-1)),q=steps[index],progress=Math.round((index/steps.length)*100);
- let body="";
- if(q.choices){
-  body='<div class="gd-choices">'+q.choices.map(v=>'<button class="gd-choice" onclick="answerGoalDiscovery(\''+q.key+'\',\''+v[0]+'\')">'+esc(v[1])+'</button>').join("")+'</div>';
- }else{
-  body='<textarea id="gdAnswer" class="gd-answer" maxlength="700" placeholder="'+esc(q.placeholder||"اكتبي اللي في بالك...")+'">'+esc(d.answers[q.key]||"")+'</textarea><div class="gd-nav"><button class="btn" onclick="submitGoalDiscoveryAnswer(\''+q.key+'\')">'+(index===steps.length-1?"عرض ملخصي":"نكمل")+' ←</button></div>';
- }
- root.innerHTML='<div class="modal" onclick="if(event.target===this)closeGoalDiscovery()"><div class="dialog goal-discovery-dialog"><div class="gd-kicker">رحلتك لاكتشاف أهدافك · '+(index+1)+' من '+steps.length+'</div><div class="gd-progress"><i style="width:'+progress+'%"></i></div><h3>'+esc(q.title)+'</h3><p class="gd-help">'+esc(q.help||"")+'</p>'+body+'<div class="gd-nav">'+(index>0?'<button class="soft" onclick="previousGoalDiscovery()">رجوع</button>':'<button class="soft" onclick="closeGoalDiscovery()">إغلاق والاحتفاظ بإجاباتي</button>')+(q.choices?'<button class="soft" onclick="skipGoalDiscoveryQuestion(\''+q.key+'\')">مش متأكدة</button>':'')+'</div><p class="small" style="text-align:center;margin-top:12px">خدي وقتك.. مفيش إجابة صح أو غلط. ❤️</p></div></div>';
+ const index=Math.max(0,Math.min(Number(d.step)||0,steps.length-1)),q=steps[index];
+ const history=(d.history||[]).map(m=>'<div class="gd-chat-row '+(m.role==="user"?"user":"coach")+'"><div class="gd-chat-bubble">'+esc(m.text)+'</div></div>').join("");
+ root.innerHTML='<div class="modal" onclick="if(event.target===this)closeGoalDiscovery()"><div class="dialog goal-discovery-dialog"><div class="gd-kicker">جلسة اكتشاف نفسك · '+(index+1)+' من '+steps.length+'</div><div class="gd-progress"><i style="width:'+Math.round(index/steps.length*100)+'%"></i></div><div class="gd-chat-intro"><b>خلينا نتكلم براحتنا ❤️</b><p>أنا هنا أسمعك وأسألك أسئلة تساعدك توضحي لنفسك إنتِ عايزة إيه. مفيش إجابة صح أو غلط.</p></div><div class="gd-chat-history">'+history+'</div><div class="gd-chat-row coach"><div class="gd-chat-bubble">'+esc(q.title)+'<small>'+esc(q.help||"")+'</small></div></div><textarea id="gdAnswer" class="gd-answer" maxlength="1200" placeholder="'+esc(q.placeholder||"احكيلي براحتك…")+'">'+esc(d.answers[q.key]||"")+'</textarea><div class="gd-nav"><button class="btn" onclick="submitGoalDiscoveryAnswer(\''+q.key+'\')">'+(index===steps.length-1?"نراجع اللي وصلناله":"إرسال الإجابة ←")+'</button><button class="soft" onclick="skipGoalDiscoveryQuestion(\''+q.key+'\')">مش عارفة أجاوب دلوقتي</button></div><div class="gd-nav"><button class="soft" onclick="'+(index>0?'previousGoalDiscovery()':'closeGoalDiscovery()')+'">'+(index>0?"رجوع":"إغلاق والاحتفاظ بالجلسة")+'</button></div></div></div>';
 }
 function answerGoalDiscovery(key,value){
- const d=db.goalDiscoveryDraft||{step:0,answers:{}};d.answers=d.answers||{};d.answers[key]=value;
- const steps=goalDiscoverySteps(d);d.step=(Number(d.step)||0)+1;
- if(d.step>=steps.length)d.completed=true;
+ const d=db.goalDiscoveryDraft||{step:0,answers:{},history:[]};d.answers=d.answers||{};d.history=d.history||[];
+ d.answers[key]=value;d.history.push({role:"user",text:value},{role:"coach",text:goalDiscoveryCoachReply(key,value)});
+ d.step=(Number(d.step)||0)+1;if(d.step>=goalDiscoveryQuestionSet.length)d.completed=true;
  db.goalDiscoveryDraft=d;save();renderGoalDiscovery();
 }
 function submitGoalDiscoveryAnswer(key){
  const value=($("gdAnswer")?.value||"").trim();
- if(!value){toast("اكتبي اللي حابة تقوليه، أو خدي وقتك وفكري شوية.");return}
+ if(!value){toast("خدي وقتك واكتبي أي حاجة حاسة بيها، حتى لو مش مرتبة.");return}
  answerGoalDiscovery(key,value);
 }
 function skipGoalDiscoveryQuestion(key){
- const d=db.goalDiscoveryDraft||{step:0,answers:{}};d.answers=d.answers||{};d.answers[key]=key==="area"?"unsure":"";d.step=(Number(d.step)||0)+1;
- if(d.step>=goalDiscoverySteps(d).length)d.completed=true;
+ const d=db.goalDiscoveryDraft||{step:0,answers:{},history:[]};d.answers=d.answers||{};d.history=d.history||[];
+ d.answers[key]="لسه مش عارفة";d.history.push({role:"user",text:"لسه مش عارفة أجاوب على السؤال ده."},{role:"coach",text:"مفيش أي مشكلة. عدم وضوح الإجابة معلومة نقدر نبدأ منها، ومش هنضغط عليكي. نكمل ونرجع لها لو احتجنا."});
+ d.step=(Number(d.step)||0)+1;if(d.step>=goalDiscoveryQuestionSet.length)d.completed=true;
  db.goalDiscoveryDraft=d;save();renderGoalDiscovery();
 }
 function previousGoalDiscovery(){
- const d=db.goalDiscoveryDraft;if(!d)return;d.step=Math.max(0,(Number(d.step)||0)-1);d.completed=false;save();renderGoalDiscovery();
+ const d=db.goalDiscoveryDraft;if(!d)return;d.step=Math.max(0,(Number(d.step)||0)-1);d.completed=false;
+ const key=goalDiscoveryQuestionSet[d.step]?.key;if(key&&d.history){const pos=d.history.map(m=>m.role==="user").lastIndexOf(true);if(pos>=0)d.history=d.history.slice(0,pos)}
+ save();renderGoalDiscovery();
 }
 function closeGoalDiscovery(){const root=$("modalRoot");if(root)root.innerHTML="";save()}
 function goalDiscoveryAreaName(key){
- return ({career:"المجال المهني",health:"الصحة",faith:"الحياة الدينية",money:"الاستقرار المالي",family:"البيت والأسرة",learning:"التطوير الشخصي",balance:"التطوير الشخصي"})[key]||"";
+ const all=goalDiscoveryQuestionSet.map(q=>q.key);const a=db.goalDiscoveryDraft?.answers||{};
+ const source=[a.need,a.vision,a.feeling,a.lifeNow].filter(Boolean).join(" ").toLowerCase();
+ if(/شغل|مهنة|وظيف|مشروع|عملي|مهندس|تصميم/.test(source))return "المجال المهني";
+ if(/صحة|جسمي|رياض|نوم|أكل|نفسيتي/.test(source))return "الصحة";
+ if(/قرآن|صلاة|ربنا|عبادة|دين/.test(source))return "الحياة الدينية";
+ if(/فلوس|مال|دخل|استقلال مادي|ادخار/.test(source))return "الاستقرار المالي";
+ if(/أولاد|أطفال|زوج|أسرة|بيت/.test(source))return "البيت والأسرة";
+ if(/تعلم|تعليم|دراسة|مهارة|تطوير/.test(source))return "التطوير الشخصي";
+ return "";
 }
 function renderGoalDiscoveryResult(){
- const d=db.goalDiscoveryDraft||{answers:{}},a=d.answers||{},steps=goalDiscoverySteps(d);
- const selected=goalDiscoveryAreaName(a.area),goal=(a.future||a.reason||"").trim();
+ const d=db.goalDiscoveryDraft||{answers:{}},a=d.answers||{},selected=goalDiscoveryAreaName(),goal=(a.vision||a.need||"").trim();
  const opts=db.goals.filter(g=>!g.archived).map(g=>'<option value="'+esc(g.id)+'" '+(g.name===selected?"selected":"")+'>'+esc(g.name)+'</option>').join("");
- const result='<div class="gd-summary"><b>الجانب اللي يهمك</b><p>'+esc((goalDiscoveryQuestionSet[0].choices.find(x=>x[0]===a.area)||[])[1]||"لسه بتكتشفي الجانب الأقرب ليكي")+'</p></div>'+
- (a.reason?'<div class="gd-summary"><b>ليه ده مهم ليكي</b><p>'+esc(a.reason)+'</p></div>':'')+
- (a.future?'<div class="gd-summary"><b>النتيجة اللي نفسك توصليلها</b><p>'+esc(a.future)+'</p></div>':'')+
- (a.obstacle?'<div class="gd-summary"><b>التحدي اللي ممكن يقابلك</b><p>'+esc(a.obstacle)+'</p></div>':'')+
- (a.firstStep?'<div class="gd-summary"><b>أول خطوة صغيرة</b><p>'+esc(a.firstStep)+'</p></div>':'');
- $("modalRoot").innerHTML='<div class="modal" onclick="if(event.target===this)closeGoalDiscovery()"><div class="dialog goal-discovery-dialog"><div class="gd-kicker">وصلنا لنقطة نقدر نبدأ منها ✨</div><h3>دي ملامح أهدافك من إجاباتك</h3><p class="gd-help">راجعي اللي كتبتيه، وعدّلي اختياراتك في أي وقت. دي أفكارك إنتِ، مش تقييم ليكي.</p>'+result+'<h4 class="gd-result-title">تحبي تضيفي هدفك لأي مجال في الخطة السنوية؟</h4><select id="gdArea" class="gd-area-select">'+opts+'<option value="new">إضافة مجال جديد...</option></select><div class="gd-nav"><button class="soft" onclick="editGoalDiscoveryAnswers()">مراجعة إجاباتي</button><button class="btn" onclick="addGoalDiscoveryToAnnual()">إضافة للخطة السنوية</button></div><button class="soft" style="width:100%;margin-top:8px" onclick="closeGoalDiscovery()">أحتفظ بالملخص وأرجع لاحقًا</button></div></div>';
+ const fields=[["الصورة اللي نفسك توصليلها",a.vision],["ليه ده مهم ليكي",a.meaning],["اللي ممكن يصعّب الطريق",a.barrier],["إيه اللي ممكن يساعدك",a.support],["أول خطوة",a.firstStep]];
+ const result=fields.filter(x=>x[1]&&x[1]!=="لسه مش عارفة").map(x=>'<div class="gd-summary"><b>'+x[0]+'</b><p>'+esc(x[1])+'</p></div>').join("");
+ $("modalRoot").innerHTML='<div class="modal" onclick="if(event.target===this)closeGoalDiscovery()"><div class="dialog goal-discovery-dialog"><div class="gd-kicker">وقفنا هنا علشان نراجع سوا ✨</div><h3>دي خلاصة كلامنا، مش حكم نهائي عليكي</h3><p class="gd-help">راجعيها وشوفي هل بتعبّر عنك فعلًا. تقدري ترجعي لإجاباتك وتعدّليها، ومش مطلوب تحوّلي كل اللي قلتيه لأهداف.</p><div class="gd-summary"><b>اللي فهمناه عن حياتك دلوقتي</b><p>'+esc(a.lifeNow||"لسه بنكتشف")+'</p></div><div class="gd-summary"><b>أكتر حاجة شاغلة بالك</b><p>'+esc(a.feeling||"لسه بنكتشف")+'</p></div><div class="gd-summary"><b>الاحتياج اللي ظهر في كلامك</b><p>'+esc(a.need||"لسه بنكتشف")+'</p></div>'+result+'<h4 class="gd-result-title">لو حابة تحوّلي اللي وصلناله لهدف سنوي</h4><select id="gdArea" class="gd-area-select">'+opts+'<option value="new">إضافة مجال جديد...</option></select><div class="gd-nav"><button class="soft" onclick="editGoalDiscoveryAnswers()">مراجعة إجاباتي</button><button class="btn" onclick="addGoalDiscoveryToAnnual()">إضافة هدف للخطة</button></div><button class="soft" style="width:100%;margin-top:8px" onclick="closeGoalDiscovery()">أحتفظ بالجلسة وأرجع لها لاحقًا</button></div></div>';
 }
-function editGoalDiscoveryAnswers(){const d=db.goalDiscoveryDraft;if(!d)return;d.step=0;d.completed=false;save();renderGoalDiscovery()}
+function editGoalDiscoveryAnswers(){const d=db.goalDiscoveryDraft;if(!d)return;d.step=0;d.completed=false;d.history=[];save();renderGoalDiscovery()}
 function addGoalDiscoveryToAnnual(){
- const d=db.goalDiscoveryDraft||{},a=d.answers||{},goal=(a.future||a.reason||"").trim();
- if(!goal){toast("لسه محتاجين نحدد النتيجة اللي نفسك توصليلها.");return}
+ const d=db.goalDiscoveryDraft||{},a=d.answers||{},goal=(a.vision||a.need||"").trim();
+ if(!goal||goal==="لسه مش عارفة"){toast("خلينا نحدد صياغة الهدف سوا قبل إضافته.");return}
  let id=$("gdArea")?.value||"",g=db.goals.find(x=>x.id===id);
  if(id==="new"||!g){
-  const suggested=goalDiscoveryAreaName(a.area)||"هدف جديد";
+  const suggested=goalDiscoveryAreaName()||"هدف جديد";
   const name=prompt("اكتبي اسم المجال الجديد",suggested);
   if(!name||!name.trim())return;
   const clean=name.trim();g=db.goals.find(x=>!x.archived&&String(x.name||"").trim().toLowerCase()===clean.toLowerCase());
@@ -1792,7 +1809,7 @@ function addGoalDiscoveryToAnnual(){
  }
  g.subs=Array.isArray(g.subs)?g.subs:[];
  if(g.subs.some(x=>String(x.name||"").trim().toLowerCase()===goal.toLowerCase())){toast("الهدف موجود بالفعل في هذا المجال.");return}
- g.subs.push({id:uid(),name:goal,milestones:[],tasks:[],discovery:{reason:a.reason||"",obstacle:a.obstacle||"",firstStep:a.firstStep||"",createdAt:new Date().toISOString()}});
+ g.subs.push({id:uid(),name:goal,milestones:[],tasks:[],discovery:{lifeNow:a.lifeNow||"",feeling:a.feeling||"",need:a.need||"",meaning:a.meaning||"",barrier:a.barrier||"",support:a.support||"",firstStep:a.firstStep||"",createdAt:new Date().toISOString()}});
  db.goalDiscoveryDraft.completed=true;db.goalDiscoveryDraft.addedGoalId=g.subs[g.subs.length-1].id;
  save();$("modalRoot").innerHTML="";draw("annual");toast("اتضاف الهدف لخطة أهدافك السنوية ❤️");
 }
