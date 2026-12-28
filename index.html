@@ -1724,7 +1724,13 @@ const goalDiscoveryQuestionSet = [
  {key:"support",title:"إيه اللي ممكن يساعدك؟ أو إيه اللي محتاجة تخففيه من على نفسك عشان تدي الموضوع مساحة؟",help:"ممكن نفكر في دعم، وقت، ترتيب، أو حتى تقليل توقعات.",placeholder:"ممكن يساعدني…"},
  {key:"firstStep",title:"بعد كلامنا، إيه خطوة صغيرة وواقعية تحبي تجربيها الأول؟",help:"اختاري حاجة تقدري تعمليها في ظروفك الحالية، حتى لو بسيطة جدًا.",placeholder:"أول خطوة ممكن أجربها…"}
 ];
-function goalDiscoverySteps(draft){return goalDiscoveryQuestionSet}
+function goalDiscoverySteps(draft){
+ const a=draft.answers||{},steps=goalDiscoveryQuestionSet.slice();
+ const unsure=v=>!v||/مش عارف|مش عارفة|مش محدد|مش قادرة أحدد|مش فاهمة|مش عارفة أجاوب/.test(String(v));
+ if(unsure(a.lifeNow))steps.splice(1,0,{key:"lifeClarify",title:"ولا يهمك… نبدأ بحاجة أصغر: احكيلي عن آخر يوم حسّيتي فيه إنك مضغوطة أو مشغولة أو مش على طبيعتك. إيه اللي كان حاصل؟",help:"موقف واحد صغير ممكن يساعدنا نفهم الصورة بدل ما نحاول نوصف الحياة كلها.",placeholder:"فاكرة يوم…"});
+ if(unsure(a.feeling))steps.splice(unsure(a.lifeNow)?3:2,0,{key:"feelingClarify",title:"خلينا نقرب للإحساس ده: بيظهر أكتر إمتى؟ وإيه اللي بيحصل قبله عادة؟",help:"مش لازم تسمي الإحساس بدقة؛ احكيلي عن موقف بتحسي فيه بكده.",placeholder:"بحس بكده لما…"});
+ return steps;
+}
 function startGoalDiscovery(){
  let d=db.goalDiscoveryDraft;
  if(d&&d.answers&&Object.keys(d.answers).length&&!d.completed){
