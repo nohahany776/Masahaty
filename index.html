@@ -1379,7 +1379,7 @@ header .soft{padding:6px 9px;font-size:11px}
 
 /* Goal discovery conversation */
 .gd-chat-intro{background:#fbf5fa;border:1px solid #f0e2ed;border-radius:14px;padding:12px;margin:12px 0}.gd-chat-intro p{margin:5px 0 0;color:var(--muted);font-size:.9em}.gd-chat-history{display:flex;flex-direction:column;gap:8px;margin:12px 0}.gd-chat-row{display:flex}.gd-chat-row.user{justify-content:flex-end}.gd-chat-bubble{max-width:92%;padding:11px 13px;border-radius:14px;background:#f5edf4;line-height:1.7;white-space:pre-wrap}.gd-chat-row.user .gd-chat-bubble{background:#eeeaf8}.gd-chat-bubble small{display:block;margin-top:7px;color:var(--muted);font-size:.88em}
-</style>
+\n.routine-row[data-routine-key],.todo-item[data-routine-key]{touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}.routine-dragging{opacity:.55;box-shadow:0 0 0 2px #c99eb6;border-radius:12px}.routine-drag-over{border-top:2px solid #9b6b98}\n</style>
 </head>
 <body>
 <main class="app">
@@ -1588,6 +1588,33 @@ let taskTab='all',taskDay=localISO();
 function setTaskDay(n){const d=new Date(taskDay+'T12:00');d.setDate(d.getDate()+n);taskDay=localISO(d);draw('daily')}
 function daySortMinutes(v){const s=String(v||'');if(s.includes('الفجر'))return 300;const m=s.match(/(\d{1,2}):(\d{2})/);if(!m)return 1380;let h=Number(m[1]),min=Number(m[2]);if(s.includes('ص')&&h===12)h=0;else if((s.includes('م')||s.includes('ظهر')||s.includes('عصر')||s.includes('مغرب')||s.includes('مساء'))&&h<12)h+=12;else if(!s.includes('ص')&&h>=2&&h<=5)h+=12;return h*60+min}
 function setTaskTab(t){taskTab=t;draw('daily')}
+let routineDrag=null,routineHoldTimer=null;
+function finishRoutineDrag(){
+ if(!routineDrag)return;
+ const rows=[...document.querySelectorAll('#content [data-routine-key]')],keys=rows.map(e=>e.dataset.routineKey);
+ db.routineManualOrder=keys;save();rows.forEach(e=>e.classList.remove('routine-dragging','routine-drag-over'));
+ routineDrag=null;clearTimeout(routineHoldTimer);draw('daily');
+}
+document.addEventListener('pointerdown',e=>{
+ const row=e.target.closest('#content [data-routine-key]');
+ if(!row||e.button!==0)return;
+ clearTimeout(routineHoldTimer);
+ const x=e.clientX,y=e.clientY;
+ routineHoldTimer=setTimeout(()=>{routineDrag={row,x,y,active:true};row.classList.add('routine-dragging');if(navigator.vibrate)navigator.vibrate(25)},380);
+});
+document.addEventListener('pointermove',e=>{
+ if(!routineDrag){return}
+ if(!routineDrag.active)return;
+ e.preventDefault();
+ const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('#content [data-routine-key]');
+ if(!target||target===routineDrag.row)return;
+ const rect=target.getBoundingClientRect(),after=e.clientY>rect.top+rect.height/2;
+ target.parentNode.insertBefore(routineDrag.row,after?target.nextSibling:target);
+ document.querySelectorAll('#content [data-routine-key]').forEach(el=>el.classList.toggle('routine-drag-over',el===target));
+},{passive:false});
+document.addEventListener('pointerup',()=>{clearTimeout(routineHoldTimer);if(routineDrag?.active)finishRoutineDrag();else routineDrag=null});
+document.addEventListener('pointercancel',()=>{clearTimeout(routineHoldTimer);if(routineDrag?.active)finishRoutineDrag();else routineDrag=null});
+
 function toggleAddTask(){const c=$('content').querySelector('[data-addform]');c.classList.toggle('hidden')}
 function pct(a,b){return b?Math.round(a/b*100):0}
 function visualRing(p,label,caption){p=Math.max(0,Math.min(100,Number(p)||0));return `<div class="viz-ring-card"><div class="donut viz-ring" style="--p:${p}"><b>${p}%</b></div><div><strong>${esc(label)}</strong><small>${esc(caption||'')}</small></div></div>`}
@@ -1652,14 +1679,21 @@ function draw(k){let c=$('content');c.classList.toggle('budget-view',k==='budget
  const day=taskDay||localISO(),[habitYear,habitMonthNum,habitDayNum]=day.split('-').map(Number),habitPeriod=day.slice(0,7);
  const routine=db.habits.map((h,i)=>({kind:'habit',habit:h,index:i,name:habitNameForMonth(h,habitPeriod),time:h.time||'',done:routineHabitDone(h,day),sort:daySortMinutes(h.time),order:i})).filter(x=>x.habit.routineActive!==false&&(!Array.isArray(x.habit.days)||!x.habit.days.length||x.habit.days.includes(new Date(habitYear,habitMonthNum-1,habitDayNum).getDay())));
  const tasks=db.tasks.map((t,i)=>({kind:'task',task:t,index:i,name:t.name,time:t.time||'',sort:daySortMinutes(t.time),order:i})).filter(x=>(x.task.iso||x.task.date||'')===day&&!x.task.archived&&!x.task.habitId);
- const entries=[...routine,...tasks].sort((a,b)=>a.sort-b.sort||a.order-b.order);
+ const manualOrder=Array.isArray(db.routineManualOrder)?db.routineManualOrder:[];
+ const entries=[...routine,...tasks].map(x=>({...x,manualKey:x.kind==='habit'?'h:'+x.habit.id:'t:'+x.task.id})).sort((a,b)=>{
+  const at=!!String(a.time||'').trim(),bt=!!String(b.time||'').trim();
+  if(at&&bt)return a.sort-b.sort||a.order-b.order;
+  if(at!==bt)return at?-1:1;
+  const ai=manualOrder.indexOf(a.manualKey),bi=manualOrder.indexOf(b.manualKey);
+  return (ai<0?999999:ai)-(bi<0?999999:bi)||a.order-b.order;
+ });
  const completed=entries.filter(x=>x.kind==='habit'?x.done:!!x.task.done).length;
  const count=entries.length;
  c.innerHTML=`<p class="sub">كل يومك في صفحة واحدة: مواعيد الروتين الثابتة والمهام المتغيرة مرتبة حسب وقتها. علّمي كل بند عند إنجازه.</p>
  <div class="daynav"><button onclick="setTaskDay(-1)">‹</button><span>${new Date(day+'T12:00').toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</span><button onclick="setTaskDay(1)">›</button></div>
  <div class="card"><h3>إضافة مهمة لليوم</h3><div class="row"><input id="newValue" placeholder="اكتبي اسم المهمة"><input id="newTaskTime" type="time" aria-label="وقت المهمة"></div><button class="btn" onclick="addTask()">＋ إضافة إلى جدول اليوم</button></div>
  <div class="card"><div class="row" style="justify-content:space-between"><h3>جدول اليوم</h3><span class="pill">${completed} / ${count} منجز</span></div><div class="progress"><i style="width:${count?pct(completed,count):0}%"></i></div>
- ${entries.map(x=>x.kind==='habit'?`<div class="item routine-row"><input type="checkbox" ${x.done?'checked':''} onchange="toggleDailyHabit(${x.index},this.checked)"><label class="${x.done?'done':''}"><span class="routine-time">${esc(x.time)}</span> · ${esc(x.name)}</label>${x.habit.taskId?`<button class="soft" onclick="editDailyHabit(${x.index})" aria-label="تعديل المهمة" title="تعديل">✎</button><button class="danger" onclick="deleteLinkedRoutineTask('${x.habit.taskId}')" aria-label="حذف المهمة">×</button>`:`<button class="soft" onclick="editDailyHabit(${x.index})" aria-label="تعديل العادة" title="تعديل">✎</button><button class="danger" onclick="deleteRoutineHabit(${x.index})" aria-label="حذف العادة" title="حذف">×</button>`}</div>`:x.kind==='task'?`<div class="item todo-item"><input type="checkbox" aria-label="إكمال المهمة" ${x.task.done?'checked':''} onchange="toggleTask(${x.index},this.checked)"><label class="${x.task.done?'done':''}"><span class="routine-time">${esc(x.time||'بدون موعد')}</span> · ${esc(x.name)}</label><button class="soft" onclick="editDailyTask(${x.index})" aria-label="تعديل المهمة" title="تعديل">✎</button><button class="danger" onclick="deleteTask(${x.index})" aria-label="حذف المهمة" title="حذف المهمة">×</button></div>`:'').join('')}
+ ${entries.map(x=>x.kind==='habit'?`<div class="item routine-row" ${!x.time?'data-routine-key="'+x.manualKey+'"':''}><input type="checkbox" ${x.done?'checked':''} onchange="toggleDailyHabit(${x.index},this.checked)"><label class="${x.done?'done':''}"><span class="routine-time">${esc(x.time)}</span> · ${esc(x.name)}</label>${x.habit.taskId?`<button class="soft" onclick="editDailyHabit(${x.index})" aria-label="تعديل المهمة" title="تعديل">✎</button><button class="danger" onclick="deleteLinkedRoutineTask('${x.habit.taskId}')" aria-label="حذف المهمة">×</button>`:`<button class="soft" onclick="editDailyHabit(${x.index})" aria-label="تعديل العادة" title="تعديل">✎</button><button class="danger" onclick="deleteRoutineHabit(${x.index})" aria-label="حذف العادة" title="حذف">×</button>`}</div>`:x.kind==='task'?`<div class="item todo-item" ${!x.time?'data-routine-key="'+x.manualKey+'"':''}><input type="checkbox" aria-label="إكمال المهمة" ${x.task.done?'checked':''} onchange="toggleTask(${x.index},this.checked)"><label class="${x.task.done?'done':''}"><span class="routine-time">${esc(x.time||'بدون موعد')}</span> · ${esc(x.name)}</label><button class="soft" onclick="editDailyTask(${x.index})" aria-label="تعديل المهمة" title="تعديل">✎</button><button class="danger" onclick="deleteTask(${x.index})" aria-label="حذف المهمة" title="حذف المهمة">×</button></div>`:'').join('')}
  </div>
 
  <p class="small">المهام المرتبطة بالأهداف والخطط تظل محفوظة وتنعكس على صفحات الأهداف والخطط.</p>`;
